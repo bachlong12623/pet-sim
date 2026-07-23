@@ -1,0 +1,20 @@
+{
+  "name": "Pet Sim — Nuôi Thú Ảo",
+  "short_name": "Pet Sim",
+  "description": "Game nuôi thú ảo dễ thương với 14 loài thú và 6 giai đoạn tiến hóa. Chơi trên điện thoại và máy tính.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#a29bfe",
+  "theme_color": "#6c5ce7",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -231,6 +231,7 @@ class Pet {
     if (this.isSleeping) {
       this.stats.energy = Math.min(100, this.stats.energy + DECAY_RATES.energy * 3 * deltaMinutes);
       if (this.stats.energy >= 90) this.isSleeping = false;
+      this.lastUpdate = Date.now();
       return;
     }
 
@@ -281,8 +282,11 @@ class Pet {
     const remaining = action.cooldown - (Date.now() - lastTime);
     if (remaining > 0) return `Chờ ${Math.ceil(remaining / 1000)}s`;
     if (actionName === 'feed' && this.stats.hunger >= 95) return 'Không đói';
+    if (actionName === 'treat' && this.stats.hunger >= 90) return 'Không đói';
     if (actionName === 'bath' && this.stats.hygiene >= 95) return 'Đã sạch';
-    if ((actionName === 'play' || actionName === 'walk') && this.stats.energy < 10) return 'Quá mệt';
+    if (actionName === 'play' && this.stats.energy < 10) return 'Quá mệt';
+    if (actionName === 'walk' && this.stats.energy < 15) return 'Quá mệt';
+    if (actionName === 'train' && this.stats.energy < 20) return 'Quá mệt';
     return 'Chưa thể thực hiện';
   }
 

@@ -220,7 +220,23 @@ body {
 
 .header-right {
   display: flex;
+  align-items: center;
   gap: 0.4rem;
+}
+
+.sound-btn {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0.15rem 0.3rem;
+  border-radius: 8px;
+  transition: transform 0.15s;
+  touch-action: manipulation;
+}
+
+.sound-btn:active {
+  transform: scale(0.85);
 }
 
 .level-badge {
@@ -243,6 +259,42 @@ body {
   padding: 1.5rem;
   text-align: center;
   box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+  transition: background 0.8s ease;
+}
+
+/* Chế độ đêm khi thú cưng ngủ */
+.pet-area.night {
+  background: linear-gradient(180deg, #2d3561 0%, #4a5285 100%);
+}
+
+.pet-area.night .status-message {
+  color: #cdd3f5;
+}
+
+.pet-area.night::before {
+  content: '🌙';
+  position: absolute;
+  top: 0.7rem;
+  right: 1rem;
+  font-size: 1.5rem;
+}
+
+.pet-area.night::after {
+  content: '✦ ✧ ✦';
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8rem;
+  letter-spacing: 0.6rem;
+  animation: twinkle 2.2s ease-in-out infinite;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
 }
 
 .pet-container {
@@ -737,5 +789,15 @@ body {
 
   .pet-sprite {
     font-size: 5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

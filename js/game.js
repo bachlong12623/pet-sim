@@ -1,4 +1,5 @@
 const SAVE_KEY = 'pet-sim-save';
+const SOUND_KEY = 'pet-sim-sound';
 const TICK_INTERVAL = 30000;
 const SAVE_VERSION = 2;
 
@@ -6,6 +7,54 @@ let pet = null;
 let tickTimer = null;
 let selectedType = null;
 let activeCategory = 'care';
+let soundOn = localStorage.getItem(SOUND_KEY) !== 'off';
+let audioCtx = null;
+
+const TONES = {
+  action:  [523, 659],
+  levelUp: [523, 659, 784],
+  evolve:  [523, 659, 784, 1047],
+  touch:   [440, 554],
+  blocked: [220],
+};
+
+function playTone(freqs) {
+  if (!soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    freqs.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      const start = now + i * 0.09;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.12, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.18);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(start);
+      osc.stop(start + 0.2);
+    });
+  } catch {
+    /* audio not available */
+  }
+}
+
+function updateSoundButton() {
+  const btn = $('#btn-sound');
+  if (!btn) return;
+  btn.textContent = soundOn ? '🔊' : '🔇';
+  btn.setAttribute('aria-label', soundOn ? 'Tắt âm thanh' : 'Bật âm thanh');
+}
+
+function toggleSound() {
+  soundOn = !soundOn;
+  localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off');
+  updateSoundButton();
+  if (soundOn) playTone(TONES.touch);
+}
 
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => document.querySelectorAll(sel);
@@ -163,19 +212,21 @@ function updateUI() {
 
   const sprite = $('#pet-sprite');
   sprite.textContent = pet.getSprite();
-  sprite.className = 'pet-sprite';
   sprite.style.fontSize = `${5 * stage.size}rem`;
-  if (pet.isSleeping) sprite.classList.add('sleeping');
-  else if (pet.stats.health < 30) sprite.classList.add('sick');
-  else if (pet.stats.happiness > 70) sprite.classList.add('happy');
-  if (stage.key === 'elite') sprite.classList.add('elite-glow');
+  // Toggle thay vì reset className để không xóa các animation đang chạy (bounce, evolve-flash)
+  sprite.classList.toggle('sleeping', pet.isSleeping);
+  sprite.classList.toggle('sick', !pet.isSleeping && pet.stats.health < 30);
+  sprite.classList.toggle('happy', !pet.isSleeping && pet.stats.health >= 30 && pet.stats.happiness > 70);
+  sprite.classList.toggle('elite-glow', stage.key === 'elite');
 
   const mood = $('#pet-mood');
   mood.textContent = pet.getMood();
   mood.classList.add('show');
 
   $('#status-message').textContent = pet.getStatusMessage();
-  $('#pet-area').style.background = `linear-gradient(180deg, ${stage.color}33 0%, white 100%)`;
+  const area = $('#pet-area');
+  area.classList.toggle('night', pet.isSleeping);
+  area.style.background = pet.isSleeping ? '' : `linear-gradient(180deg, ${stage.color}33 0%, white 100%)`;
 
   for (const stat of ['hunger', 'happiness', 'energy', 'hygiene', 'health']) {
     const value = Math.round(pet.stats[stat]);
@@ -198,6 +249,8 @@ function saveGame() {
   localStorage.setItem(SAVE_KEY, JSON.stringify({ version: SAVE_VERSION, pet: pet.toJSON() }));
 }
 
+let lastAwayMinutes = 0;
+
 function loadGame() {
   const raw = localStorage.getItem(SAVE_KEY);
   if (!raw) return null;
@@ -207,7 +260,9 @@ function loadGame() {
     const data = parsed.pet || parsed;
     const loadedPet = Pet.fromJSON(data);
 
+    // Tính thời gian vắng mặt TRƯỚC khi update (update sẽ ghi đè lastUpdate)
     const elapsed = (Date.now() - loadedPet.lastUpdate) / 60000;
+    lastAwayMinutes = Math.max(0, Math.round(elapsed));
     if (elapsed > 0) loadedPet.update(Math.min(elapsed, 120));
 
     return loadedPet;
@@ -253,29 +308,35 @@ function handleAction(actionName) {
 
   const result = pet.performAction(actionName);
   if (!result) {
+    playTone(TONES.blocked);
     showToast(pet.getActionBlockReason(actionName));
     return;
   }
 
-  spawnParticles(result.particles);
-
-  if (result.evolved) {
-    setTimeout(() => showEvolutionModal(result.prevStage, result.newStage), 300);
-    showToast(`🌟 ${pet.name} tiến hóa thành ${STAGES.find((s) => s.key === result.newStage)?.name}!`, 4000);
-    $('#pet-sprite').classList.add('evolve-flash');
-    setTimeout(() => $('#pet-sprite').classList.remove('evolve-flash'), 1000);
-  } else if (result.leveledUp) {
-    showToast(`🎉 ${pet.name} lên cấp ${pet.level}!`);
-    $('#pet-sprite').classList.add('bounce');
-  } else {
-    showToast(result.message);
-    if (['play', 'train', 'walk', 'sing'].includes(actionName)) {
-      $('#pet-sprite').classList.add('bounce');
-    }
-  }
-
   updateUI();
   saveGame();
+  spawnParticles(result.particles);
+
+  const sprite = $('#pet-sprite');
+  if (result.evolved) {
+    playTone(TONES.evolve);
+    setTimeout(() => showEvolutionModal(result.prevStage, result.newStage), 300);
+    showToast(`🌟 ${pet.name} tiến hóa thành ${STAGES.find((s) => s.key === result.newStage)?.name}!`, 4000);
+    sprite.classList.add('evolve-flash');
+    setTimeout(() => sprite.classList.remove('evolve-flash'), 1000);
+  } else if (result.leveledUp) {
+    playTone(TONES.levelUp);
+    showToast(`🎉 ${pet.name} lên cấp ${pet.level}!`);
+    sprite.classList.add('bounce');
+    setTimeout(() => sprite.classList.remove('bounce'), 600);
+  } else {
+    playTone(TONES.action);
+    showToast(result.message);
+    if (['play', 'train', 'walk', 'sing'].includes(actionName)) {
+      sprite.classList.add('bounce');
+      setTimeout(() => sprite.classList.remove('bounce'), 600);
+    }
+  }
 }
 
 function resetGame() {
@@ -317,13 +378,17 @@ function initGameScreen() {
   $('#pet-sprite').addEventListener('click', () => {
     if (!pet) return;
     const result = pet.petTouch();
+    updateUI();
+    saveGame();
     spawnParticles(result.particles);
+    if (!pet.isSleeping) playTone(TONES.touch);
     $('#pet-sprite').classList.add('bounce');
     setTimeout(() => $('#pet-sprite').classList.remove('bounce'), 500);
     showToast(result.message);
-    updateUI();
-    saveGame();
   });
+
+  $('#btn-sound').addEventListener('click', toggleSound);
+  updateSoundButton();
 
   $('#evo-modal-close').addEventListener('click', closeEvolutionModal);
   $('#evolution-modal').addEventListener('click', (e) => {
@@ -338,13 +403,18 @@ function init() {
   const saved = loadGame();
   if (saved && saved.isAlive()) {
     pet = saved;
-    const awayMinutes = Math.round((Date.now() - saved.lastUpdate) / 60000);
     showScreen('screen-game');
     renderActionTabs();
     renderActionButtons();
     updateUI();
     startTick();
-    if (awayMinutes > 1) showToast(`Chào mừng trở lại! Bạn vắng ${awayMinutes} phút.`);
+    if (lastAwayMinutes > 1) {
+      const hours = Math.floor(lastAwayMinutes / 60);
+      const text = hours >= 1
+        ? `Chào mừng trở lại! ${pet.name} đã nhớ bạn suốt ${hours} giờ! 💕`
+        : `Chào mừng trở lại! Bạn vắng ${lastAwayMinutes} phút.`;
+      showToast(text, 3500);
+    }
   }
 }
 
@@ -362,3 +432,11 @@ document.addEventListener('visibilitychange', () => {
 });
 
 window.addEventListener('beforeunload', saveGame);
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      /* offline cache không khả dụng — game vẫn chạy bình thường */
+    });
+  });
+}
