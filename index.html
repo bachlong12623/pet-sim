@@ -18,25 +18,8 @@
       <div class="select-container">
         <h1 class="game-title">🌟 Pet Sim</h1>
         <p class="game-subtitle">Nuôi thú ảo của riêng bạn!</p>
-        <h2>Chọn thú cưng</h2>
-        <div class="pet-choices">
-          <button class="pet-choice" data-pet="cat">
-            <span class="pet-emoji">🐱</span>
-            <span class="pet-name">Mèo</span>
-          </button>
-          <button class="pet-choice" data-pet="dog">
-            <span class="pet-emoji">🐶</span>
-            <span class="pet-name">Chó</span>
-          </button>
-          <button class="pet-choice" data-pet="bunny">
-            <span class="pet-emoji">🐰</span>
-            <span class="pet-name">Thỏ</span>
-          </button>
-          <button class="pet-choice" data-pet="dragon">
-            <span class="pet-emoji">🐉</span>
-            <span class="pet-name">Rồng</span>
-          </button>
-        </div>
+        <h2>Chọn thú cưng (14 loài)</h2>
+        <div id="pet-choices" class="pet-choices"></div>
         <div class="name-input-group">
           <label for="pet-name-input">Đặt tên cho thú cưng:</label>
           <input type="text" id="pet-name-input" placeholder="Nhập tên..." maxlength="20">
@@ -59,12 +42,17 @@
       </header>
 
       <main class="game-main">
-        <div class="pet-area">
+        <div id="pet-area" class="pet-area">
           <div id="pet-container" class="pet-container">
             <div id="pet-sprite" class="pet-sprite">🥚</div>
             <div id="pet-mood" class="pet-mood"></div>
           </div>
           <p id="status-message" class="status-message">Thú cưng đang chờ bạn chăm sóc!</p>
+        </div>
+
+        <div class="evolution-panel">
+          <p id="evo-progress-text" class="evo-progress-text">Tiến hóa</p>
+          <div id="evolution-bar" class="evolution-bar"></div>
         </div>
 
         <div class="stats-panel">
@@ -107,33 +95,25 @@
         </div>
       </main>
 
-      <footer class="action-panel">
-        <button class="action-btn" data-action="feed" title="Cho ăn">
-          <span class="action-icon">🍖</span>
-          <span class="action-label">Cho ăn</span>
-        </button>
-        <button class="action-btn" data-action="play" title="Chơi cùng">
-          <span class="action-icon">🎾</span>
-          <span class="action-label">Chơi</span>
-        </button>
-        <button class="action-btn" data-action="sleep" title="Ngủ nghỉ">
-          <span class="action-icon">😴</span>
-          <span class="action-label">Ngủ</span>
-        </button>
-        <button class="action-btn" data-action="bath" title="Tắm rửa">
-          <span class="action-icon">🛁</span>
-          <span class="action-label">Tắm</span>
-        </button>
-        <button class="action-btn" data-action="heal" title="Chữa bệnh">
-          <span class="action-icon">💊</span>
-          <span class="action-label">Chữa</span>
-        </button>
-        <button class="action-btn action-btn-danger" data-action="reset" title="Bắt đầu lại">
-          <span class="action-icon">🔄</span>
-          <span class="action-label">Mới</span>
-        </button>
-      </footer>
+      <div class="action-section">
+        <div id="action-tabs" class="action-tabs"></div>
+        <footer id="action-buttons" class="action-panel"></footer>
+      </div>
     </section>
+  </div>
+
+  <!-- Modal tiến hóa -->
+  <div id="evolution-modal" class="modal">
+    <div class="modal-content">
+      <h2 id="evo-modal-title">✨ Tiến hóa!</h2>
+      <div class="evo-transform">
+        <span id="evo-modal-from" class="evo-from"></span>
+        <span class="evo-arrow">→</span>
+        <span id="evo-modal-to" class="evo-to"></span>
+      </div>
+      <div id="evo-modal-sprite" class="evo-modal-sprite"></div>
+      <button id="evo-modal-close" class="btn-primary">Tuyệt vời!</button>
+    </div>
   </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
