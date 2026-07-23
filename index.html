@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Nuôi thú ảo dễ thương - chơi trên điện thoại và máy tính">
+  <meta name="theme-color" content="#6c5ce7">
+  <title>Pet Sim - Nuôi Thú Ảo</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div id="app">
+    <!-- Màn hình chọn thú -->
+    <section id="screen-select" class="screen active">
+      <div class="select-container">
+        <h1 class="game-title">🌟 Pet Sim</h1>
+        <p class="game-subtitle">Nuôi thú ảo của riêng bạn!</p>
+        <h2>Chọn thú cưng</h2>
+        <div class="pet-choices">
+          <button class="pet-choice" data-pet="cat">
+            <span class="pet-emoji">🐱</span>
+            <span class="pet-name">Mèo</span>
+          </button>
+          <button class="pet-choice" data-pet="dog">
+            <span class="pet-emoji">🐶</span>
+            <span class="pet-name">Chó</span>
+          </button>
+          <button class="pet-choice" data-pet="bunny">
+            <span class="pet-emoji">🐰</span>
+            <span class="pet-name">Thỏ</span>
+          </button>
+          <button class="pet-choice" data-pet="dragon">
+            <span class="pet-emoji">🐉</span>
+            <span class="pet-name">Rồng</span>
+          </button>
+        </div>
+        <div class="name-input-group">
+          <label for="pet-name-input">Đặt tên cho thú cưng:</label>
+          <input type="text" id="pet-name-input" placeholder="Nhập tên..." maxlength="20">
+        </div>
+        <button id="btn-start" class="btn-primary" disabled>Bắt đầu nuôi!</button>
+      </div>
+    </section>
+
+    <!-- Màn hình chơi chính -->
+    <section id="screen-game" class="screen">
+      <header class="game-header">
+        <div class="header-left">
+          <span id="pet-type-badge" class="badge"></span>
+          <h1 id="display-name">Thú cưng</h1>
+        </div>
+        <div class="header-right">
+          <span id="pet-stage" class="stage-badge">Trứng</span>
+          <span id="pet-level" class="level-badge">Lv.1</span>
+        </div>
+      </header>
+
+      <main class="game-main">
+        <div class="pet-area">
+          <div id="pet-container" class="pet-container">
+            <div id="pet-sprite" class="pet-sprite">🥚</div>
+            <div id="pet-mood" class="pet-mood"></div>
+          </div>
+          <p id="status-message" class="status-message">Thú cưng đang chờ bạn chăm sóc!</p>
+        </div>
+
+        <div class="stats-panel">
+          <div class="stat-row" data-stat="hunger">
+            <span class="stat-icon">🍖</span>
+            <span class="stat-label">Đói</span>
+            <div class="stat-bar"><div class="stat-fill" id="bar-hunger"></div></div>
+            <span class="stat-value" id="val-hunger">100</span>
+          </div>
+          <div class="stat-row" data-stat="happiness">
+            <span class="stat-icon">😊</span>
+            <span class="stat-label">Vui</span>
+            <div class="stat-bar"><div class="stat-fill" id="bar-happiness"></div></div>
+            <span class="stat-value" id="val-happiness">100</span>
+          </div>
+          <div class="stat-row" data-stat="energy">
+            <span class="stat-icon">⚡</span>
+            <span class="stat-label">Năng lượng</span>
+            <div class="stat-bar"><div class="stat-fill" id="bar-energy"></div></div>
+            <span class="stat-value" id="val-energy">100</span>
+          </div>
+          <div class="stat-row" data-stat="hygiene">
+            <span class="stat-icon">🛁</span>
+            <span class="stat-label">Vệ sinh</span>
+            <div class="stat-bar"><div class="stat-fill" id="bar-hygiene"></div></div>
+            <span class="stat-value" id="val-hygiene">100</span>
+          </div>
+          <div class="stat-row" data-stat="health">
+            <span class="stat-icon">❤️</span>
+            <span class="stat-label">Sức khỏe</span>
+            <div class="stat-bar"><div class="stat-fill" id="bar-health"></div></div>
+            <span class="stat-value" id="val-health">100</span>
+          </div>
+        </div>
+
+        <div class="xp-panel">
+          <span class="xp-label">Kinh nghiệm</span>
+          <div class="xp-bar"><div class="xp-fill" id="bar-xp"></div></div>
+          <span id="xp-text" class="xp-text">0 / 100 XP</span>
+        </div>
+      </main>
+
+      <footer class="action-panel">
+        <button class="action-btn" data-action="feed" title="Cho ăn">
+          <span class="action-icon">🍖</span>
+          <span class="action-label">Cho ăn</span>
+        </button>
+        <button class="action-btn" data-action="play" title="Chơi cùng">
+          <span class="action-icon">🎾</span>
+          <span class="action-label">Chơi</span>
+        </button>
+        <button class="action-btn" data-action="sleep" title="Ngủ nghỉ">
+          <span class="action-icon">😴</span>
+          <span class="action-label">Ngủ</span>
+        </button>
+        <button class="action-btn" data-action="bath" title="Tắm rửa">
+          <span class="action-icon">🛁</span>
+          <span class="action-label">Tắm</span>
+        </button>
+        <button class="action-btn" data-action="heal" title="Chữa bệnh">
+          <span class="action-icon">💊</span>
+          <span class="action-label">Chữa</span>
+        </button>
+        <button class="action-btn action-btn-danger" data-action="reset" title="Bắt đầu lại">
+          <span class="action-icon">🔄</span>
+          <span class="action-label">Mới</span>
+        </button>
+      </footer>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/pet.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
